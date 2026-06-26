@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>选秀结局测试</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#0f0f0f;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.box{
+    max-width:750px;
+    margin:auto;
+    background:#1c1c1c;
+    padding:20px;
+    border-radius:12px;
+    text-align:left;
+}
+
+h1{
+    text-align:center;
+}
+
+.question{
+    margin-top:25px;
+    padding:15px;
+    background:#2a2a2a;
+    border-radius:10px;
+}
+
+button{
+    width:100%;
+    margin:6px 0;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:left;
+}
+.result{
+    text-align:center;
+    font-size:20px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎤 选秀人生测试</h1>
+
+<p>这是一场为期四个月的生存竞争。你的每一个选择都将决定你在镜头前的形象、粉丝的忠诚度以及最终能否在成团夜走上花路。</p>
+
+<div id="quiz"></div>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+let index = 0;
+let score = {A:0,B:0,C:0,D:0};
+
+const questions = [
+
+{
+q:"1. 初舞台亮相，你会以什么样的造型和风格登场？",
+a:["A. 实力派:唱跳全能，潜力ACE","B. 颜值派:预订门面担当","C. 综艺派:凭借吐槽和搞笑reaction出圈","D. 亲和派:和大家打好关系，多蹭镜头"]
+},
+{
+q:"2. 导师评价环节，当严厉导师指出节奏不稳时，你会？",
+a:["A. 诚恳加练","B. 委屈但礼貌的为自己解释","C. 自黑化解，避免尴尬","D. 依然坚持自己的节奏，不被干扰"]
+},
+{
+q:"3. 三天学复杂舞蹈，你会？",
+a:["A. 拼命练，让大家看到自己的努力","B. 注重镜头感，观赏性最重要","C. 带动队友，集体才最重要","D. 按自己节奏来，争取每一秒都是killing part"]
+},
+{
+q:"4. 队友和你争夺Center，你会？",
+a:["A. 凭实力竞争，和队友PK","B. 真诚表达，通过话聊达到目的","C. 推荐他人，让每个人都有表现的机会","D. 本就不喜欢争抢，甘做配角"]
+},
+{
+q:"5. 队友争执，你选择？",
+a:["A. 理性介入，严肃表明团结的重要性","B. 安慰双方，希望团队和谐","C. 搞笑化解，让大家消气","D. 沉默专注，关我屁屁"]
+},
+{
+q:"6. 恶意剪辑后你？",
+a:["A. 直播澄清","B. 用舞台证明自己","C. 发动态暗示被做局","D. 不在意这种小事"]
+},
+{
+q:"7. 顺位排名，你会如何发言？",
+a:["A. 表现出野心和冲劲","B. 真情流露，感谢粉丝支持","C. 表演才艺，都不白来","D. 淡定发言，装波大的"]
+},
+{
+q:"8. 黑粉质疑你，你会怎么回应？",
+a:["A. 改进自己不足之处","B. 只看粉丝的亲亲抱抱","C. 玩梗回应，变成无法选中之人","D. 坚定自我，不惧流言"]
+},
+{
+q:"9. 位置测评，你会选？",
+a:["A. 进行高难度挑战，选择自己平时的薄弱点","B. 选最火的歌，吸粉利器","C. 选择氛围感舞台，争取直拍出圈","D. 选择自己喜欢的冷门作品"]
+},
+{
+q:"10. 压力爆棚时？",
+a:["A. 咬牙坚持","B. 找人倾诉","C. 吃零食","D. 只想跑路"]
+},
+{
+q:"11. 不喜欢粉丝把你投到的决赛曲的风格？",
+a:["A. 强行消化","B. 希望换组","C. 用玩笑的方式说出来","D. 摆烂完成"]
+},
+{
+q:"12. 决赛在即，你出现了负面传闻，该怎么办？",
+a:["A. 自己或公司官方澄清","B. 不回应，舞台是最好的证明","C. 花絮中展现自己，我其实不是那种人","D. 无所谓"]
+},
+{
+q:"13. 决赛录音让你负责不擅长高音，你会？",
+a:["A. 死磕细节，争取做好","B. 情绪化沟通，凭什么我来","C. 苦中作乐，发微博说录制tmi","D. 怀疑人生，自闭"]
+},
+{
+q:"14. 最后一个赛前直播，你会说？",
+a:["A. 我值得第一","B. 粉丝是我的光","C. 大家随性而为，开心就好","D. 新人生即将开始"]
+},
+{
+q:"15. 成团夜心态？",
+a:["A. 必须出道","B. 紧张祈祷","C. 随缘佛系","D. 已规划转型"]
+}
+
+];
+
+function render(){
+    if(index >= questions.length){
+        showResult();
+        return;
+    }
+
+    let q = questions[index];
+
+    let html = `<div class='question'><h3>${q.q}</h3>`;
+
+    ["A","B","C","D"].forEach((k,i)=>{
+        html += `<button onclick="choose('${k}')">${q.a[i]}</button>`;
+    });
+
+    html += "</div>";
+
+    document.getElementById("quiz").innerHTML = html;
+}
+
+function choose(type){
+    score[type]++;
+    index++;
+    render();
+}
+
+function showResult(){
+
+    let max = "A";
+    for(let k in score){
+        if(score[k] > score[max]) max = k;
+    }
+
+    let result = "";
+
+    if(max=="A"){
+        result="🏆【全能C位】你是舞台统治者，断层出道的存在。你以第一名的成绩断层出道。你是舞台的绝对主宰，拥有无可挑剔的业务能力和领袖气质。你不仅是爱豆，更是未来的巨星。";
+    }
+    else if(max=="B"){
+        result="🌟【人气流量】你是节目中的“吸粉神器”，国民度极高。你以五名的成绩中位出道，虽然业务能力偶有争议，但你那无敌的魅力让粉丝心甘情愿为你打投，你是这个时代的宠儿。";
+    }
+    else if(max=="C"){
+        result="🎭【综艺黑马】你凭借极高的情商和幽默感，在后期脱颖而出。你以第九名的成绩卡位出道，你不仅顺利成团，还成为了各大综艺节目的常驻嘉宾，是团队中的不可或缺的润滑剂。";
+    }
+    else(max=="D"){
+        result="💫【自由灵魂】在节目过程中，你逐渐发现你不适合团体的约束，但你拥有顶尖的嗓音和创作力。你离开选秀后，你以独立歌手身份出道，第一张专辑便横扫各大奖项。";
+    }
+
+    document.getElementById("quiz").innerHTML = "";
+    document.getElementById("result").innerHTML = result;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
